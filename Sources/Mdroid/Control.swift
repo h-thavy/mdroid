@@ -109,6 +109,7 @@ enum Keycode {
     static let forwardDel: Int32 = 112
     static let moveHome: Int32 = 122, moveEnd: Int32 = 123
     static let appSwitch: Int32 = 187
+    static let wakeUp: Int32 = 224 // wakes the screen; does nothing if it is already on
 
     // Meta state flags
     static let metaShift: Int32 = 0x41    // SHIFT_ON | SHIFT_LEFT_ON

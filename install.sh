@@ -77,8 +77,7 @@ info "Installed: $DEST/$APP_NAME"
 # 3. done ------------------------------------------------------------------------
 echo
 bold "Mdroid is ready."
-info "On your phone: Settings › About phone › tap Build number 7 times,"
-info "then Settings › System › Developer options › turn on USB debugging."
-info "Plug the phone in, tap Allow on the phone, and Mdroid starts mirroring."
+info "Plug in your phone. Mdroid shows you the one-time setup for your phone"
+info "and starts mirroring by itself."
 echo
 open "$DEST/$APP_NAME"

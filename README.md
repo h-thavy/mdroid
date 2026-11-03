@@ -16,8 +16,8 @@ curl -fsSL https://raw.githubusercontent.com/h-thavy/mdroid/main/install.sh | ba
 This installs `Mdroid.app` into Applications and sets up `adb` if you don't have it
 (via Homebrew, or Google's official platform-tools if Homebrew isn't installed).
 
-Then on the phone: **Settings › About phone ›** tap **Build number** 7 times, then
-**Settings › System › Developer options ›** turn on **USB debugging**. Plug it in, tap **Allow** on the phone, done.
+Then plug in your phone. Mdroid walks you through the one-time setup (turning on USB debugging,
+with steps for your phone's brand) and starts mirroring by itself. After that, it also works over Wi-Fi.
 
 Uninstall: `curl -fsSL https://raw.githubusercontent.com/h-thavy/mdroid/main/install.sh | bash -s -- --uninstall`
 

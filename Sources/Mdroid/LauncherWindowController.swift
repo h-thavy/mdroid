@@ -10,6 +10,9 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
     private let emptyTitle = NSTextField(labelWithString: "")
     private let emptyDetail = NSTextField(wrappingLabelWithString: "")
     private let emptyState = NSStackView()
+    private let guide = SetupGuideView()
+    private var usbPhones: [USBPhones.Phone] = []
+    private var adbDevices: [ADB.Device] = []
     private var timer: Timer?
     private(set) var phones: [ADB.Device] = []
     private var refreshing = false
@@ -29,10 +32,6 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
     required init?(coder: NSCoder) { fatalError() }
 
     private func build() {
-        let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
-        icon.widthAnchor.constraint(equalToConstant: 56).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 56).isActive = true
-
         emptyTitle.font = .systemFont(ofSize: 15, weight: .semibold)
         emptyTitle.alignment = .center
         emptyDetail.font = .systemFont(ofSize: 12)
@@ -47,19 +46,20 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
         list.alignment = .leading
         list.spacing = 10
 
-        let wifi = NSButton(title: "Connect with Wi-Fi…", target: self, action: #selector(showPairing))
+        let wifi = NSButton(title: "No cable? Connect with Wi-Fi…", target: self, action: #selector(showPairing))
         wifi.image = NSImage(systemSymbolName: "wifi", accessibilityDescription: nil)
         wifi.imagePosition = .imageLeading
-        wifi.bezelStyle = .rounded
-        wifi.controlSize = .large
+        wifi.bezelStyle = .inline
+        wifi.isBordered = false
+        wifi.contentTintColor = .linkColor
 
-        let stack = NSStackView(views: [icon, emptyState, list, wifi])
+        let stack = NSStackView(views: [guide, emptyState, list, wifi])
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 16
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 22, right: 24)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        for v in [list, emptyState] {
+        for v in [list, emptyState, guide] {
             v.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48).isActive = true
         }
 
@@ -99,12 +99,16 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
                 all = ADB.devices()
             }
             let unique = Wireless.uniquePhones(all).filter { $0.isReady || !$0.isWireless }
+            let usb = USBPhones.connected()
             DispatchQueue.main.async {
                 self.refreshing = false
+                let usbChanged = usb != self.usbPhones || all.map(\.state) != self.adbDevices.map(\.state)
+                self.usbPhones = usb
+                self.adbDevices = all
                 let oldIDs = Set(self.phones.filter(\.isReady).map(Wireless.phoneID))
                 let changed = unique != self.phones
                 self.phones = unique
-                if changed || self.list.arrangedSubviews.isEmpty { self.render(all: all) }
+                if changed || usbChanged || self.list.arrangedSubviews.isEmpty { self.render(all: all) }
                 if completion == nil {
                     for d in unique where d.isReady && !oldIDs.contains(Wireless.phoneID(d)) {
                         self.onPhoneAppeared?(d)
@@ -117,17 +121,50 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
 
     private func render(all: [ADB.Device]) {
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        emptyState.isHidden = !phones.isEmpty
-        list.isHidden = phones.isEmpty
+        let ready = phones.filter(\.isReady)
         if ADB.path == nil {
+            guide.isHidden = true
+            list.isHidden = true
+            emptyState.isHidden = false
             emptyTitle.stringValue = "adb is missing"
             emptyDetail.stringValue = "Reinstall Mdroid, or in Terminal run:\nbrew install --cask android-platform-tools"
+        } else if ready.isEmpty || ProcessInfo.processInfo.environment["MDROID_PREVIEW_GUIDE"] != nil {
+            // Walk the user through it, following what the phone is doing.
+            emptyState.isHidden = true
+            list.isHidden = true
+            guide.isHidden = false
+            guide.update(guideState(all: all))
         } else {
-            emptyTitle.stringValue = "Plug in your phone"
-            emptyDetail.stringValue = "Connect it with a USB cable and tap Allow on the phone. After that it also works over Wi-Fi, no cable needed."
+            emptyState.isHidden = true
+            guide.isHidden = true
+            list.isHidden = false
+            for d in phones { list.addArrangedSubview(row(for: d)) }
         }
-        for d in phones { list.addArrangedSubview(row(for: d)) }
         window?.layoutIfNeeded()
+    }
+
+    private func guideState(all: [ADB.Device]) -> SetupGuideView.State {
+        // Dev only: MDROID_PREVIEW_GUIDE=plug|samsung|xiaomi|allow|unlock shows a guide state.
+        switch ProcessInfo.processInfo.environment["MDROID_PREVIEW_GUIDE"] {
+        case "plug": return .plugIn
+        case "samsung": return .enableDebugging(.init(name: "Galaxy S25", brand: .samsung, serial: nil))
+        case "xiaomi": return .enableDebugging(.init(name: "Redmi Note 14", brand: .xiaomi, serial: nil))
+        case "allow": return .allow(name: "Pixel 10 Pro XL")
+        case "unlock": return .unlock(name: "Pixel 10 Pro XL")
+        default: break
+        }
+        let usbName = usbPhones.first?.name ?? "Your phone"
+        if let d = all.first(where: { $0.state == "unauthorized" }) {
+            return .allow(name: d.model.isEmpty ? usbName : d.displayName)
+        }
+        if all.contains(where: { $0.state == "offline" && !$0.isWireless }) {
+            return .unlock(name: usbName)
+        }
+        let adbSerials = Set(all.map(\.serial))
+        if let phone = usbPhones.first(where: { $0.serial.map { !adbSerials.contains($0) } ?? true }) {
+            return .enableDebugging(phone)
+        }
+        return .plugIn
     }
 
     private func row(for d: ADB.Device) -> NSView {

@@ -87,6 +87,9 @@ final class MirrorView: NSView, NSTextInputClient {
         window?.makeFirstResponder(self)
         guard devicePoint(event, clamp: false) != nil else { return }
         touching = true
+        // If the phone went to sleep (common over Wi-Fi, where it can't be kept awake by
+        // charging), a click wakes it instead of hitting a black screen.
+        session?.send(Control.press(Keycode.wakeUp))
         sendTouch(Control.actionDown, event)
     }
 
