@@ -1,29 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Mdroid: an M split by a mirror line. Left: the phone (solid). Right: its mirror image on the Mac (glass). -->
   <defs>
-    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
-      <stop offset="0" stop-color="#16302A"/>
-      <stop offset="1" stop-color="#0A1714"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15261F"/>
+      <stop offset="1" stop-color="#050A08"/>
     </linearGradient>
-    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5EF0A0"/>
-      <stop offset="1" stop-color="#22B573"/>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="512" cy="500" r="380">
+      <stop offset="0" stop-color="#3DDC84" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#3DDC84" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="solid" gradientUnits="userSpaceOnUse" x1="0" y1="260" x2="0" y2="770">
+      <stop offset="0" stop-color="#86F8BA"/>
+      <stop offset="1" stop-color="#1DAE69"/>
     </linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="260" x2="0" y2="770">
+      <stop offset="0" stop-color="#5EEDA0" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#1DAE69" stop-opacity="0.46"/>
+    </linearGradient>
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="560" y1="250" x2="780" y2="560">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="824">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.18" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="0.82" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="left"><rect x="0" y="0" width="512" height="1024"/></clipPath>
+    <clipPath id="right"><rect x="512" y="0" width="512" height="1024"/></clipPath>
+    <path id="m" d="M318 712 V318 L512 560 L706 318 V712"/>
   </defs>
-  <!-- macOS-style squircle tile -->
+
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
-  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#halo)"/>
+  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="2"/>
 
-  <!-- the mirrored copy on your Mac -->
-  <g opacity="0.42">
-    <rect x="222" y="300" width="290" height="476" rx="56" fill="#123A2E" stroke="#3DDC84" stroke-width="20"/>
-    <path d="M300 640 V444 L367 540 L434 444 V640" fill="none" stroke="#3DDC84" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="none" stroke-width="116" stroke-linecap="round" stroke-linejoin="round">
+    <g clip-path="url(#left)"><use href="#m" stroke="url(#solid)"/></g>
+    <g clip-path="url(#right)">
+      <use href="#m" stroke="url(#glass)"/>
+      <use href="#m" stroke="url(#sheen)"/>
+    </g>
   </g>
-  <!-- gap so the two read as separate screens -->
-  <rect x="460" y="214" width="364" height="584" rx="80" fill="url(#bg)"/>
 
-  <!-- the phone -->
-  <rect x="482" y="236" width="320" height="540" rx="62" fill="url(#green)"/>
-  <rect x="514" y="278" width="256" height="456" rx="36" fill="#0C1B17"/>
-  <!-- M on the screen -->
-  <path d="M566 616 V404 L642 512 L718 404 V616" fill="none" stroke="#5EF0A0" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the mirror -->
+  <rect x="502" y="200" width="20" height="624" rx="10" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="509" y="200" width="6" height="624" rx="3" fill="url(#line)"/>
 </svg>

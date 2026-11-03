@@ -104,7 +104,7 @@ Debug: `MDROID_DEBUG=1 "build/Mdroid.app/Contents/MacOS/Mdroid"` prints every co
 
 ## Releasing
 ```bash
-./build.sh
+VERSION=X.Y.Z ./build.sh
 gh release create vX.Y.Z build/Mdroid.zip --title "Mdroid X.Y.Z"
 ```
 `install.sh` always fetches `releases/latest/download/Mdroid.zip`.
