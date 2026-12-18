@@ -4,9 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SERVER_VERSION=5.0.1
-# App version: VERSION=1.2.0 ./build.sh, otherwise the latest git tag.
+# App version: VERSION=2.0.0 ./build.sh, otherwise the latest git tag.
 VERSION=${VERSION:-$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')}
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-2.0.0}
 SERVER_SHA256=764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536
 SERVER=Resources/scrcpy-server
 
@@ -31,6 +31,12 @@ cp "$SERVER" "$APP/Contents/Resources/scrcpy-server"
 cp Resources/scrcpy-LICENSE "$APP/Contents/Resources/scrcpy-LICENSE"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 
+# Bundle the lightweight Swift iOS Control Runner project (used for on-demand iOS touch & keyboard control)
+if [ -d "IOSControlRunner" ]; then
+  rsync -a --exclude 'xcuserdata' --exclude 'build' --exclude '.DS_Store' \
+    IOSControlRunner "$APP/Contents/Resources/"
+fi
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -46,6 +52,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSCameraUsageDescription</key><string>Mdroid uses macOS external video capture to mirror USB-connected iPhones and iPads at 60fps.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Mdroid uses macOS external audio capture to play sound from USB-connected iPhones and iPads.</string>
   <key>NSHumanReadableCopyright</key><string>Uses scrcpy-server (Apache-2.0, Genymobile)</string>
 </dict>
 </plist>

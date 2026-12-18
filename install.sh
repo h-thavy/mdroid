@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mdroid installer — mirror and control your Android phone from your Mac.
+# Mdroid installer — mirror and control Android phones and iPhones from your Mac.
 #
 #   curl -fsSL https://raw.githubusercontent.com/h-thavy/mdroid/main/install.sh | bash
 #
@@ -77,7 +77,7 @@ info "Installed: $DEST/$APP_NAME"
 # 3. done ------------------------------------------------------------------------
 echo
 bold "Mdroid is ready."
-info "Plug in your phone. Mdroid shows you the one-time setup for your phone"
-info "and starts mirroring by itself."
+info "Plug in one or multiple iPhones or Android phones. Mdroid guides you through"
+info "setup and lets you mirror and control them side-by-side."
 echo
 open "$DEST/$APP_NAME"

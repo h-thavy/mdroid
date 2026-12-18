@@ -21,6 +21,13 @@ final class AudioPlayer {
     private var readIndex = 0     // in samples
     private var count = 0         // in samples
     private var playing = false
+    private var muted = false
+
+    func setMuted(_ isMuted: Bool) {
+        os_unfair_lock_lock(&lock)
+        muted = isMuted
+        os_unfair_lock_unlock(&lock)
+    }
 
     init() {
         ring = [Int16](repeating: 0, count: Self.sampleRate.intValue * Self.channels) // 1 s capacity
@@ -85,12 +92,18 @@ final class AudioPlayer {
               let left = buffers[0].mData?.assumingMemoryBound(to: Float.self),
               let right = buffers[1].mData?.assumingMemoryBound(to: Float.self) else { return }
         os_unfair_lock_lock(&lock)
+        let isMuted = muted
         let available = playing ? min(frames, count / Self.channels) : 0
         let cap = ring.count
         var r = readIndex
         for f in 0..<available {
-            left[f] = Float(ring[r]) / 32768
-            right[f] = Float(ring[r + 1 == cap ? 0 : r + 1]) / 32768
+            if isMuted {
+                left[f] = 0
+                right[f] = 0
+            } else {
+                left[f] = Float(ring[r]) / 32768
+                right[f] = Float(ring[r + 1 == cap ? 0 : r + 1]) / 32768
+            }
             r += 2
             if r >= cap { r -= cap }
         }

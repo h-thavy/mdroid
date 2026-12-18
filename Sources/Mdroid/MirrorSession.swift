@@ -43,7 +43,19 @@ final class MirrorSession {
     /// Socket being handshaked during startup, so stop() can interrupt it.
     private var pendingFD: Int32 = -1
     private var audioPlayer: AudioPlayer?
+    private var _audioMuted = false
     private let lock = NSLock()
+
+    var audioMuted: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return _audioMuted }
+        set {
+            lock.lock()
+            _audioMuted = newValue
+            let p = audioPlayer
+            lock.unlock()
+            p?.setMuted(newValue)
+        }
+    }
     private var stopped = false
     private let writeQueue = DispatchQueue(label: "mdroid.control")
 
@@ -278,6 +290,7 @@ final class MirrorSession {
         guard player.start() else { return }
         lock.lock()
         if stopped { lock.unlock(); player.stop(); return }
+        player.setMuted(_audioMuted)
         audioPlayer = player
         lock.unlock()
         while !isStopped {

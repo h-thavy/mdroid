@@ -10,8 +10,11 @@ let package = Package(
             path: "Sources/Mdroid",
             linkerSettings: [
                 .linkedFramework("AppKit"),
+                .linkedFramework("SwiftUI"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("CoreMedia"),
+                .linkedFramework("CoreMediaIO"),
+                .linkedFramework("IOKit"),
             ]
         )
     ],
